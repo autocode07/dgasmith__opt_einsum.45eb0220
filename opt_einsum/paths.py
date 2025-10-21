@@ -38,41 +38,6 @@ def optimal(input_sets, output_set, idx_dict, memory_limit):
     """
 
     full_results = [(0, [], input_sets)]
-    for iteration in range(len(input_sets) - 1):
-        iter_results = []
-
-        # Compute all unique pairs
-        comb_iter = tuple(itertools.combinations(range(len(input_sets) - iteration), 2))
-
-        for curr in full_results:
-            cost, positions, remaining = curr
-            for con in comb_iter:
-
-                # Find the contraction
-                contract = helpers.find_contraction(con, remaining, output_set)
-                new_result, new_input_sets, idx_removed, idx_contract = contract
-
-                # Sieve the results based on memory_limit
-                new_size = helpers.compute_size_by_dict(new_result, idx_dict)
-                if new_size > memory_limit:
-                    continue
-
-                # Build (total_cost, positions, indices_remaining)
-                total_cost = cost + helpers.flop_count(idx_contract, idx_removed, len(con), idx_dict)
-                new_pos = positions + [con]
-                iter_results.append((total_cost, new_pos, new_input_sets))
-
-        # Update combinatorial list, if we did not find anything return best
-        # path + remaining contractions
-        if iter_results:
-            full_results = iter_results
-        else:
-            path = min(full_results, key=lambda x: x[0])[1]
-            path += [tuple(range(len(input_sets) - iteration))]
-            return path
-
-        # Update list to iterate over
-        full_results = iter_results
 
     # If we have not found anything return single einsum contraction
     if len(full_results) == 0:
